@@ -32,6 +32,8 @@ export interface InterfaceState {
   showEvacuationModal: boolean;
   showResourcesManagementModal: boolean;
   showPatientFlowModal: boolean;
+  /** whether the player has opened the Patient Flow modal at least once (its button is highlighted until then) */
+  patientFlowSeen: boolean;
   resourceManagementSourceLocation: LOCATION_ENUM | undefined;
   resourceManagementCommMedia?: CommMedia;
   selectedPatient: PatientId | undefined;
@@ -91,6 +93,7 @@ export function getInitialInterfaceState(): InterfaceState {
     showEvacuationModal: false,
     showResourcesManagementModal: false,
     showPatientFlowModal: false,
+    patientFlowSeen: false,
     resourceManagementSourceLocation: undefined,
     resourceManagementCommMedia: undefined,
     selectedPatient: undefined,

@@ -64,6 +64,11 @@ export function isGivingRadioOrderAtLocation(location: LOCATION_ENUM): boolean {
   return getSourceLocation() === location && getCommMedia() === CommMedia.Radio;
 }
 
+// used in page resourcesManagement, to highlight the location resources are taken from
+export function isOrderSourceLocation(location: LOCATION_ENUM): boolean {
+  return getSourceLocation() === location;
+}
+
 /**
  * A suborder holds one source task only, so the batch being edited
  * has as many suborders as the source tasks the resources are taken from.

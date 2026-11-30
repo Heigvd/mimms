@@ -213,6 +213,15 @@
                             "children" : [ {
                               "props" : {
                                 "className" : "notificationButton patients-flow-button",
+                                "conditionnalClassNames" : [ {
+                                  "applyOn" : "Inside",
+                                  "className" : "patients-flow-button--new",
+                                  "condition" : {
+                                    "@class" : "Script",
+                                    "content" : "import { isPatientFlowButtonHighlighted } from \"./UIfacade/patientFacade\";\nisPatientFlowButtonHighlighted();",
+                                    "language" : "typescript"
+                                  }
+                                } ],
                                 "hideIf" : {
                                   "@class" : "Script",
                                   "content" : "import { hasPretriageSnapShot } from \"./UIfacade/patientSnapshotFacade\";\n!hasPretriageSnapShot();",

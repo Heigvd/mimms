@@ -921,6 +921,14 @@
                                 "content" : "import { isOverlayItemOpen } from \"./UIfacade/mapFacade\";\n    !isOverlayItemOpen(Context.overlayItem.id);",
                                 "language" : "typescript"
                               }
+                            }, {
+                              "applyOn" : "Outside",
+                              "className" : "resources-flow__source",
+                              "condition" : {
+                                "@class" : "Script",
+                                "content" : "import { isOrderSourceLocation } from \"./UIfacade/resourceOrdersFacade\";\nisOrderSourceLocation(Context.overlayItem.id);",
+                                "language" : "typescript"
+                              }
                             } ],
                             "layout" : {
                               "flexDirection" : "column"
@@ -1089,6 +1097,14 @@
                           "condition" : {
                             "@class" : "Script",
                             "content" : "import { isCurrentActorAtLocation } from \"./UIfacade/actorFacade\";\nisCurrentActorAtLocation(Context.overlayItem.id)",
+                            "language" : "typescript"
+                          }
+                        }, {
+                          "applyOn" : "Outside",
+                          "className" : "resources-flow__source-arrow",
+                          "condition" : {
+                            "@class" : "Script",
+                            "content" : "import { isOrderSourceLocation } from \"./UIfacade/resourceOrdersFacade\";\nisOrderSourceLocation(Context.overlayItem.id);",
                             "language" : "typescript"
                           }
                         } ],

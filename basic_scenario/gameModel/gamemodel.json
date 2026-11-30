@@ -7620,7 +7620,7 @@
     "version" : null,
     "visibility" : "PRIVATE"
   } ],
-  "name" : "MIMMS pretri revamp 10.2026",
+  "name" : "MIM-732",
   "pages" : { },
   "properties" : {
     "@class" : "GameModelProperties",
