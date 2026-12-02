@@ -141,15 +141,9 @@ function createGridSegment(
  * @param {number} row The row on which the timeline is
  * @param {Timeline} timeline The actor's timeline
  * @param {boolean} current Is the grid row the actively selected one ?
- * @param {boolean} highlight Should the call to action draw the player's attention ?
  * @return {string} HTML call to action
  */
-function createNextActionCallToAction(
-  row: number,
-  timeline: Timeline,
-  current: boolean,
-  highlight: boolean
-): string {
+function createNextActionCallToAction(row: number, timeline: Timeline, current: boolean): string {
   // An idle actor has no running action, the first free slot is the current minute
   const column = 2 + Math.floor(getSimTime() / 60) * 2;
   const label = getTranslation('mainSim-interface', 'plan-next-action');
@@ -157,7 +151,6 @@ function createNextActionCallToAction(
     'timeline-next-action',
     getInterfaceColorClass(timeline.id),
     current ? 'current' : '',
-    highlight ? 'attention' : '',
   ]
     .filter(c => c)
     .join(' ');
@@ -256,17 +249,20 @@ export function createGrid(currentTime: number): string {
 
   const currentActorUid = Context.interfaceState?.state?.currentActorUid;
 
-  // Draw attention when a single actor is waiting for orders among several
-  const idleTimelines = timelines.filter(t => t.canPlanNextAction);
-  const highlightSingleIdle = timelines.length > 1 && idleTimelines.length === 1;
+  // The call to action only shows once an actor has an action running at the current time
+  // (started now or earlier), a lone actor (e.g. the AL at the beginning) never gets one
+  const someoneBusyNow = timelines.some(t =>
+    t.timeline.some(a => a.startTime <= currentTime && currentTime < a.startTime + a.duration)
+  );
+  const idleTimelines = someoneBusyNow ? timelines.filter(t => t.canPlanNextAction) : [];
 
   let timelinesHTML = '';
   for (let i = 0; i < timelines.length; i++) {
     const timeline = timelines[i]!;
     const active = currentActorUid ? timeline.id === currentActorUid : false;
     timelinesHTML += createGridRow(i + 2, active, timeline.timeline);
-    if (timeline.canPlanNextAction) {
-      timelinesHTML += createNextActionCallToAction(i + 2, timeline, active, highlightSingleIdle);
+    if (idleTimelines.includes(timeline)) {
+      timelinesHTML += createNextActionCallToAction(i + 2, timeline, active);
     }
   }
 
