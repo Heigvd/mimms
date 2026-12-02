@@ -1,7 +1,7 @@
 import {
-  hasMapChoices,
-  isActionParamsMissing,
   isCasuMessageActionTemplate,
+  isCasuMessageIncomplete,
+  isChoiceMissing,
   isChoiceTemplate,
   isCustomDurationActionTemplate,
   isEvacuationActionTemplate,
@@ -9,8 +9,10 @@ import {
   isMoveResourcesAssignTaskActionTemplate,
   isPlayable,
   isRadioActionTemplate,
+  isRadioMessageEmpty,
+  isSendRadioMessageTemplate,
 } from '../UIfacade/actionFacade';
-import { getResourceOrdersPayload } from '../UIfacade/resourceOrdersFacade';
+import { canSendOrder, getResourceOrdersPayload } from '../UIfacade/resourceOrdersFacade';
 import { ActionTemplateBase } from '../game/common/actions/actionTemplate/actionTemplateBase';
 import { ChoiceDescriptor } from '../game/common/actions/choiceDescriptor/choiceDescriptor';
 import { HospitalProximity } from '../game/common/evacuation/hospitalType';
@@ -22,7 +24,7 @@ import {
 import { RadioMessagePayload } from '../game/common/events/radioMessageEvent';
 import { RadioType } from '../game/common/radio/communicationType';
 import { getChoiceDescriptor } from '../game/loaders/mapEntitiesLoader';
-import { endMapAction, startMapChoice } from '../gameMap/main';
+import { endMapAction } from '../gameMap/main';
 import { actionLogger } from '../tools/logger';
 import {
   getEmptyResourceRequest,
@@ -31,7 +33,43 @@ import {
 } from './interfaceState';
 import { actionClickHandler, canPlanAction } from './main';
 import { CustomDurationActionTemplateType } from '../game/common/actions/actionTemplate/actorTemplates';
-import { getEvacuationOrderPayload } from '../UIfacade/evacuationFacade';
+import { canSendEvacuationOrder, getEvacuationOrderPayload } from '../UIfacade/evacuationFacade';
+
+/**
+ * Check if the parameters required to plan the given action are missing in the interface state
+ * (e.g. no location selected for a move actor action, empty radio message, incomplete order...)
+ */
+export function isActionParamsMissing(template: ActionTemplateBase): boolean {
+  if (isChoiceTemplate(template)) {
+    return isChoiceMissing(template);
+  }
+  if (isMoveActorActionTemplate(template)) {
+    return !getTypedInterfaceState().moveActorChosenLocation;
+  }
+  if (isCasuMessageActionTemplate(template)) {
+    return isCasuMessageIncomplete();
+  }
+  if (isSendRadioMessageTemplate(template)) {
+    return isRadioMessageEmpty(template.radioChannel);
+  }
+  if (isMoveResourcesAssignTaskActionTemplate(template)) {
+    return !canSendOrder();
+  }
+  if (isEvacuationActionTemplate(template)) {
+    return !canSendEvacuationOrder();
+  }
+  // custom duration (always has a default value) and templates without parameters
+  return false;
+}
+
+/**
+ * Single guard for every button that plans an action :
+ * the template is playable, the current actor is free and the required parameters are set
+ */
+// used in several pages
+export function canSendAction(template: ActionTemplateBase | undefined): boolean {
+  return !!template && isPlayable(template) && canPlanAction() && !isActionParamsMissing(template);
+}
 
 /**
  * Plans an action with a given template and the current interface state
@@ -40,8 +78,8 @@ import { getEvacuationOrderPayload } from '../UIfacade/evacuationFacade';
  */
 // used in several pages
 export function runActionButton(actTemplate: ActionTemplateBase | undefined): void {
-  if (!actTemplate || !isPlayable(actTemplate)) {
-    actionLogger.debug('action not playable ' + JSON.stringify(actTemplate?.getTitle()));
+  if (!actTemplate || !canSendAction(actTemplate)) {
+    actionLogger.debug('action cannot be sent ' + JSON.stringify(actTemplate?.getTitle()));
     return;
   }
   actionLogger.debug('run action button for ' + JSON.stringify(actTemplate?.getTitle()));
@@ -49,15 +87,8 @@ export function runActionButton(actTemplate: ActionTemplateBase | undefined): vo
   let params = {};
 
   if (isChoiceTemplate(actTemplate)) {
-    if (!canPlanAction()) {
-      // Action cancellation : we switch to the choice interface
-      if (hasMapChoices(actTemplate)) {
-        startMapChoice();
-      }
-    } else {
-      params = fetchChoiceActionValues()!;
-      endMapAction();
-    }
+    params = fetchChoiceActionValues()!;
+    endMapAction();
   } else if (isMoveResourcesAssignTaskActionTemplate(actTemplate)) {
     params = getResourceOrdersPayload();
   } else if (isCasuMessageActionTemplate(actTemplate)) {
@@ -67,10 +98,6 @@ export function runActionButton(actTemplate: ActionTemplateBase | undefined): vo
   } else if (isRadioActionTemplate(actTemplate, RadioType.ACTORS)) {
     params = fetchRadioMessageRequestValues(RadioType.ACTORS);
   } else if (isMoveActorActionTemplate(actTemplate)) {
-    if (isActionParamsMissing(actTemplate)) {
-      actionLogger.debug('move actor action without location, not planned');
-      return;
-    }
     params = fetchMoveActorLocation();
   } else if (isCustomDurationActionTemplate(actTemplate)) {
     params = fetchCustomDurationValues(actTemplate);

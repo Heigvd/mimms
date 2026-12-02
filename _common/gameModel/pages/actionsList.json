@@ -230,7 +230,7 @@
                     "className" : " button-S button-neutralColor ",
                     "disableIf" : {
                       "@class" : "Script",
-                      "content" : "import { canPlanAction } from \"./gameInterface/main\";\nimport { isActionParamsMissing } from \"./UIfacade/actionFacade\";\n!canPlanAction() || isActionParamsMissing(Context.action);",
+                      "content" : "import { canSendAction } from \"./gameInterface/actionsButtonLogic\";\n!canSendAction(Context.action);",
                       "language" : "typescript"
                     },
                     "icon" : "",

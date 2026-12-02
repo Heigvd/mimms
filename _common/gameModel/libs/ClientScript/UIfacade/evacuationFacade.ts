@@ -8,7 +8,7 @@ import {
   getNumberHealersNeeded,
 } from '../game/common/evacuation/evacuationSquadDef';
 import { EvacuationActionPayload } from '../game/common/events/evacuationMessageEvent';
-import { runActionButton } from '../gameInterface/actionsButtonLogic';
+import { canSendAction, runActionButton } from '../gameInterface/actionsButtonLogic';
 import { setInterfaceState } from '../gameInterface/interfaceState';
 import { uniqueActionTemplates } from '../UIfacade/actionFacade';
 
@@ -70,8 +70,8 @@ export function resetEvacuationState(): void {
 }
 
 export function sendEvacuationOrder(): void {
-  if (canSendEvacuationOrder()) {
-    const template = uniqueActionTemplates()?.EvacuationActionTemplate;
+  const template = uniqueActionTemplates()?.EvacuationActionTemplate;
+  if (canSendAction(template)) {
     runActionButton(template);
     resetEvacuationState();
     toggleEvacuationModal(false);
