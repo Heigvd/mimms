@@ -1,5 +1,6 @@
 import {
   hasMapChoices,
+  isActionParamsMissing,
   isCasuMessageActionTemplate,
   isChoiceTemplate,
   isCustomDurationActionTemplate,
@@ -66,6 +67,10 @@ export function runActionButton(actTemplate: ActionTemplateBase | undefined): vo
   } else if (isRadioActionTemplate(actTemplate, RadioType.ACTORS)) {
     params = fetchRadioMessageRequestValues(RadioType.ACTORS);
   } else if (isMoveActorActionTemplate(actTemplate)) {
+    if (isActionParamsMissing(actTemplate)) {
+      actionLogger.debug('move actor action without location, not planned');
+      return;
+    }
     params = fetchMoveActorLocation();
   } else if (isCustomDurationActionTemplate(actTemplate)) {
     params = fetchCustomDurationValues(actTemplate);

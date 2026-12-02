@@ -317,6 +317,17 @@ export function isMethaneSendDisabled(): boolean {
   return casuMessage.messageType === 'R' && hospitalInfoChosenProximity === undefined;
 }
 
+/**
+ * Check if the parameters required to send the given action are missing
+ * (e.g. no location selected for a move actor action)
+ */
+export function isActionParamsMissing(template: ActionTemplateBase | undefined): boolean {
+  if (isMoveActorActionTemplate(template)) {
+    return !getTypedInterfaceState().moveActorChosenLocation;
+  }
+  return false;
+}
+
 export function updateChoice(choiceUid: Uid): void {
   setInterfaceState({ selectedActionChoiceUid: choiceUid });
   refreshSelectionLayer();
