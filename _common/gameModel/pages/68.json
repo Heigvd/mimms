@@ -72,7 +72,7 @@
                 "className" : "button-S button-secondaryColor",
                 "disableIf" : {
                   "@class" : "Script",
-                  "content" : "import { canPlanNonPrioritizedAction } from \"./gameInterface/main\";\n!canPlanNonPrioritizedAction();",
+                  "content" : "import { canSendAction } from \"./gameInterface/actionsButtonLogic\";\nimport { uniqueActionTemplates } from \"./UIfacade/actionFacade\";\n!canSendAction(uniqueActionTemplates()?.PretriageReportTemplate);",
                   "language" : "typescript"
                 },
                 "label" : {

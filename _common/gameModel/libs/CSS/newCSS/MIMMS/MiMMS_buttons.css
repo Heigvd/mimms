@@ -241,3 +241,21 @@
 .patients-flow-button.notificationButton svg {
   color: var(--grey_80);
 }
+
+
+/* until the patient flow has been opened once: soft glow in the actor color */
+.patients-flow-button.iconOnly.patients-flow-button--new {
+  --patients-flow-halo: color-mix(in srgb, var(--primary_base) 35%, transparent);
+  --patients-flow-halo-strong: color-mix(in srgb, var(--primary_base) 60%, transparent);
+  border-color: var(--primary_base);
+  animation: patients-flow-button-glow 2.5s ease-in-out infinite;
+}
+
+.patients-flow-button.patients-flow-button--new svg {
+  color: var(--primary_base);
+}
+
+@keyframes patients-flow-button-glow {
+  0%, 100% {transform: scale(1);   box-shadow: 0 0 25px 0 var(--patients-flow-halo);}
+  50%      {transform: scale(1.1); box-shadow: 0 0 25px 0 var(--patients-flow-halo-strong), 0 0 40px 0 var(--patients-flow-halo);}
+}

@@ -18,6 +18,20 @@
   box-sizing: border-box;
 }
 
+/* halo around the location resources are taken from, in the actor color */
+/* only primary_10, primary_base and primary_60 are redefined per actor theme, so the glow derives from primary_base */
+.fixedEntities-container.resources-flow__source {
+  --source-halo: color-mix(in srgb, var(--primary_base) 35%, transparent);
+  --source-halo-strong: color-mix(in srgb, var(--primary_base) 60%, transparent);
+  border: solid 3px var(--primary_base);
+  animation: resources-flow-source-halo 2.5s ease-in-out infinite;
+}
+
+/* arrow tip below the source location card, same color as its border */
+.fixedEntities-arrow.resources-flow__source-arrow {
+  border-top-color: var(--primary_base);
+}
+
 /* fixed entities placement within the grid above */
 .resources-flow__entree-chantier {
   grid-column: 1 / 3;
@@ -231,6 +245,11 @@
 
 
 /* - - - - -  A N I M A T I O N  - - - */
+
+@keyframes resources-flow-source-halo {
+  0%, 100% {box-shadow: 0 0 25px 0 var(--source-halo);}
+  50%      {box-shadow: 0 0 25px 0 var(--source-halo-strong), 0 0 40px 0 var(--source-halo);}
+}
 
 @keyframes resource__task--edit-animation {
   0%   {box-shadow: none;}

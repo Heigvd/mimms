@@ -28,7 +28,7 @@
         } ],
         "disableIf" : {
           "@class" : "Script",
-          "content" : "import { canPlanNonPrioritizedAction } from \"./gameInterface/main\";\n!canPlanNonPrioritizedAction();",
+          "content" : "import { canSendAction } from \"./gameInterface/actionsButtonLogic\";\nimport { uniqueActionTemplates } from \"./UIfacade/actionFacade\";\n!canSendAction(uniqueActionTemplates()?.ActivateRadioSchemaActionTemplate);",
           "language" : "typescript"
         },
         "label" : {

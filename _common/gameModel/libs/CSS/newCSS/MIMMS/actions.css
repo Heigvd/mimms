@@ -163,6 +163,12 @@
 	color: var(--grey_100);
 }
 
+/* in the actor color, the theme class being set on a parent element */
+.feedback-list .actionHeader,
+.feedback-list .actionInfo {
+  background-color: var(--primary_10);
+}
+
 .feedback-list .actionHeader > div:first-of-type {
   max-width: 95%;
 }

@@ -26,7 +26,7 @@ import { BodyState, HumanBody } from '../HUMAn/human';
 import { computeDiastolicPressure, computeSystolicPressure } from '../HUMAn/physiologicalModel';
 import { getBlockTranslation, getTranslation } from '../tools/translation';
 import { getCachedHospitalById, getCachedPatientUnitById } from '../game/loaders/hospitalLoader';
-import { setInterfaceState } from '../gameInterface/interfaceState';
+import { getTypedInterfaceState, setInterfaceState } from '../gameInterface/interfaceState';
 import {
   getPretriageStatsForLocation,
   PatientCategoryColorLegendEntry,
@@ -64,7 +64,12 @@ export function getPatient(id: string): Readonly<PatientState | undefined> {
 
 /** Open the Patient Flow modal (see page 43) */
 export function openPatientFlowModal(): void {
-  setInterfaceState({ showPatientFlowModal: true });
+  setInterfaceState({ showPatientFlowModal: true, patientFlowSeen: true });
+}
+
+/** used in page 43, to draw attention to the Patient Flow button until it has been opened once */
+export function isPatientFlowButtonHighlighted(): boolean {
+  return !getTypedInterfaceState().patientFlowSeen;
 }
 
 /** Close the Patient Flow modal (see page 43) */
