@@ -4830,19 +4830,27 @@
   "languages" : [ {
     "@class" : "GameModelLanguage",
     "active" : true,
-    "code" : "FR",
+    "code" : "EN",
     "indexOrder" : 0,
+    "lang" : "english",
+    "refId" : "gamemodellanguage:9624873OgkFz7",
+    "visibility" : "PROTECTED"
+  }, {
+    "@class" : "GameModelLanguage",
+    "active" : true,
+    "code" : "FR",
+    "indexOrder" : 1,
     "lang" : "français",
     "refId" : "GameModelLanguage:63794:dY54fm",
     "visibility" : "PROTECTED"
   }, {
     "@class" : "GameModelLanguage",
     "active" : true,
-    "code" : "EN",
-    "indexOrder" : 1,
-    "lang" : "english",
-    "refId" : "gamemodellanguage:9624873OgkFz7",
-    "visibility" : "PROTECTED"
+    "code" : "DE",
+    "indexOrder" : 2,
+    "lang" : "deutsch",
+    "refId" : "GameModelLanguage:3368899:L3O3ZX",
+    "visibility" : "INTERNAL"
   } ],
   "libraries" : [ {
     "@class" : "GameModelContent",
