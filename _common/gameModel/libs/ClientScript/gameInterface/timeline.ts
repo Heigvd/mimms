@@ -1,8 +1,13 @@
 import { StartEndAction } from '../game/common/actions/actionBase';
+import { getTranslation } from '../tools/translation';
 import { getAllActions } from '../UIfacade/actionFacade';
-import { getAllActors } from '../UIfacade/actorFacade';
+import {
+  canBePlayedByCurrentPlayer,
+  getAllActors,
+  getInterfaceColorClass,
+} from '../UIfacade/actorFacade';
 import { getSimTime } from '../UIfacade/timeFacade';
-import { formatTime, getSimStartDateTime } from './main';
+import { canActorPlanAction, formatTime, getSimStartDateTime } from './main';
 
 interface Action {
   startTime: number;
@@ -14,6 +19,8 @@ interface Timeline {
   id: number;
   role: string;
   timeline: Action[];
+  /** The current player can plan the next action of this actor (shows the call to action) */
+  canPlanNextAction: boolean;
 }
 
 // Potential TODO, use ActionBase / StartEndAction instead of custom interface
@@ -43,6 +50,7 @@ export function buildTimelineObject(): Timeline[] {
       id: actor.Uid,
       role: actor.Role,
       timeline: timeline,
+      canPlanNextAction: canBePlayedByCurrentPlayer(actor.Uid) && canActorPlanAction(actor.Uid),
     });
   }
 
@@ -122,9 +130,40 @@ function createGridSegment(
 		"
 		${className ? `class="${className}"` : ''}
 		>
-		${title ? title : ''}
+		${title ? `<span class="timeline-segment__label">${title}</span>` : ''}
 		${children ? children : ''}
 		</div>`;
+}
+
+/**
+ * Creates the "To plan" call to action, in the first free slot of an idle actor's row
+ *
+ * @param {number} row The row on which the timeline is
+ * @param {Timeline} timeline The actor's timeline
+ * @param {boolean} current Is the grid row the actively selected one ?
+ * @return {string} HTML call to action
+ */
+function createNextActionCallToAction(row: number, timeline: Timeline, current: boolean): string {
+  // An idle actor has no running action, the first free slot is the current minute
+  const column = 2 + Math.floor(getSimTime() / 60) * 2;
+  const label = getTranslation('mainSim-interface', 'plan-next-action');
+  const className = [
+    'timeline-next-action',
+    getInterfaceColorClass(timeline.id),
+    current ? 'current' : '',
+  ]
+    .filter(c => c)
+    .join(' ');
+
+  return createGridSegment(
+    row,
+    row + 1,
+    column,
+    column + 1,
+    undefined,
+    className,
+    `<span class="timeline-next-action__label">${label}</span>`
+  );
 }
 
 /** Creates a timeline row on the grid
@@ -210,10 +249,21 @@ export function createGrid(currentTime: number): string {
 
   const currentActorUid = Context.interfaceState?.state?.currentActorUid;
 
+  // The call to action only shows once an actor has an action running at the current time
+  // (started now or earlier), a lone actor (e.g. the AL at the beginning) never gets one
+  const someoneBusyNow = timelines.some(t =>
+    t.timeline.some(a => a.startTime <= currentTime && currentTime < a.startTime + a.duration)
+  );
+  const idleTimelines = someoneBusyNow ? timelines.filter(t => t.canPlanNextAction) : [];
+
   let timelinesHTML = '';
   for (let i = 0; i < timelines.length; i++) {
-    const active = currentActorUid ? timelines[i]!.id === currentActorUid : false;
-    timelinesHTML += createGridRow(i + 2, active, timelines[i]!.timeline);
+    const timeline = timelines[i]!;
+    const active = currentActorUid ? timeline.id === currentActorUid : false;
+    timelinesHTML += createGridRow(i + 2, active, timeline.timeline);
+    if (idleTimelines.includes(timeline)) {
+      timelinesHTML += createNextActionCallToAction(i + 2, timeline, active);
+    }
   }
 
   let markersHTML = createGridTimes(maxTime + 60, currentTime);

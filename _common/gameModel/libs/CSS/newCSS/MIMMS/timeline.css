@@ -44,14 +44,20 @@
 }
 
 .timeline-item {
-	z-index: 1;
-	border-radius: var(--XS_borderRadius);
-	background: var(--grey05);
 	display: flex;
 	justify-content: center;
 	align-items: center;
-	height: 2em;
-	color: var(--grey_100);
+	box-sizing: border-box;
+	height: 100%;
+	padding: 0 1em;
+	font-size: var(--S_text);
+	font-weight: var(--boldWeight);
+	text-align: center;
+	color: var(--grey_base);
+	background: var(--grey05);
+	border-radius: var(--XS_borderRadius);
+	overflow: hidden;
+	z-index: 1;
 }
 
 .timeline-item.planned{
@@ -63,13 +69,11 @@
 	animation: popping 1s linear;
 }
 
-.col-size-small {
-	display: block;
-	padding: calc(0.5em + -1px) 0.5em 0 0.5em;
-	overflow: hidden;
+.col-size-small .timeline-segment__label {
+	min-width: 0;
 	white-space: nowrap;
 	text-overflow: ellipsis;
-	text-align: center;
+	overflow: hidden;
 }
 
 .timeline-item.current {
@@ -129,4 +133,115 @@
 #current-time{
 	overflow: visible;
 	z-index: 4;
+}
+
+/* - - - - -  N E X T  A C T I O N  C A L L  T O  A C T I O N  - - - */
+.timeline-next-action {
+  --next-action-border: var(--grey_40);
+	--next-action-fade: linear-gradient(to right, #000 0%, #000 35%, transparent 100%);
+	display: flex;
+	justify-content: flex-start;
+	align-items: center;
+  position: relative;
+	box-sizing: border-box;
+	height: 100%;
+	padding: 0 1em;
+	font-size: var(--S_text);
+	font-weight: var(--boldWeight);
+	color: var(--grey_base);
+	background: transparent;
+	overflow: hidden;
+	z-index: 1;
+  animation: timeline-next-action-pulse 2.5s linear infinite;
+}
+
+/* faded dashed border */
+.timeline-next-action::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+  border: 2px dashed var(--next-action-border);
+	border-right: none;
+	border-radius: var(--XS_borderRadius) 0 0 var(--XS_borderRadius);
+	pointer-events: none;
+	-webkit-mask-image: var(--next-action-fade);
+	mask-image: var(--next-action-fade);
+	transition: border-color .2s ease-in-out;
+}
+
+.timeline-next-action__label {
+  position: relative;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	overflow: hidden;
+}
+
+.timeline-next-action.current {
+	--next-action-border: var(--primary_base);
+}
+
+@keyframes timeline-next-action-pulse {
+	0%, 100% {opacity: 1;}
+	50% {opacity: .35;}
+}
+
+/* - - - - -  R O W  S E L E C T I O N  O V E R L A Y  - - - */
+.timeline-grid-wrapper {
+	position: relative;
+	width: max-content;
+	min-width: 100%;
+}
+
+.timeline-row-overlay {
+	position: absolute;
+	inset: 0;
+	z-index: 5;
+	pointer-events: none;
+}
+
+.timeline-row-overlay__list {
+	gap: 15px;
+	box-sizing: border-box;
+	width: 100%;
+	padding-top: calc(2em + 15px);
+}
+
+.timeline-row-hitbox-container {
+	height: 2em;
+	width: 100%;
+	margin: 0;
+	padding: 0;
+}
+
+.timeline-row-hitbox {
+	width: 100%;
+	height: 100%;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	background: transparent;
+	border: none;
+	border-radius: var(--XS_borderRadius);
+	box-shadow: none;
+	pointer-events: auto;
+	cursor: pointer;
+	transition: background-color .2s ease-in-out;
+}
+
+.timeline-row-hitbox:hover {
+	background-color: rgba(0, 0, 0, 0.05);
+}
+
+.timeline-row-hitbox:focus-visible {
+	outline: 2px solid var(--primary_base);
+	outline-offset: 2px;
+}
+
+/* Selected or not playable rows: nothing to click */
+.timeline-row-hitbox.current,
+.timeline-row-hitbox.disabled,
+.timeline-row-hitbox:disabled {
+	background: transparent;
+	pointer-events: none;
+	cursor: default;
 }
