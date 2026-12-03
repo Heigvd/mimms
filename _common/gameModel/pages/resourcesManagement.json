@@ -1190,7 +1190,7 @@
                     "className" : " button-S button-neutralColor ",
                     "disableIf" : {
                       "@class" : "Script",
-                      "content" : "import { canPlanNonPrioritizedAction } from \"./gameInterface/main\";\nimport { canSendOrder } from \"./UIfacade/resourceOrdersFacade\";\n!canSendOrder() || !canPlanNonPrioritizedAction();",
+                      "content" : "import { canSendAction } from \"./gameInterface/actionsButtonLogic\";\nimport { uniqueActionTemplates } from \"./UIfacade/actionFacade\";\n!canSendAction(uniqueActionTemplates()?.MoveResourcesAssignTaskActionTemplate);",
                       "language" : "typescript"
                     },
                     "icon" : "",

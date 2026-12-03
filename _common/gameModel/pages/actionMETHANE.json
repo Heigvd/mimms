@@ -638,7 +638,7 @@
                 } ],
                 "disableIf" : {
                   "@class" : "Script",
-                  "content" : "import { isMethaneSendDisabled } from \"./UIfacade/actionFacade\";\nimport { canPlanNonPrioritizedAction } from './gameInterface/main';\nisMethaneSendDisabled() || !canPlanNonPrioritizedAction() ;",
+                  "content" : "import { canSendAction } from \"./gameInterface/actionsButtonLogic\";\nimport { uniqueActionTemplates } from \"./UIfacade/actionFacade\";\n!canSendAction(uniqueActionTemplates()?.CasuMessageTemplate);",
                   "language" : "typescript"
                 },
                 "label" : {

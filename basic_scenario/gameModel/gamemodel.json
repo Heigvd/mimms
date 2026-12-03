@@ -7620,7 +7620,7 @@
     "version" : null,
     "visibility" : "PRIVATE"
   } ],
-  "name" : "MIM-732",
+  "name" : "MIM-737",
   "pages" : { },
   "properties" : {
     "@class" : "GameModelProperties",
