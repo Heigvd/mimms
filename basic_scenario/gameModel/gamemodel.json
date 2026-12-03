@@ -7621,7 +7621,7 @@
     "version" : null,
     "visibility" : "PRIVATE"
   } ],
-  "name" : "MIM-733",
+  "name" : "MIM-737",
   "pages" : { },
   "properties" : {
     "@class" : "GameModelProperties",

@@ -312,9 +312,53 @@ export function isPCFrontBuilt(): boolean {
   return getCurrentState().isSimFlagEnabled(SimFlag.PCFRONT_BUILT);
 }
 
-export function isMethaneSendDisabled(): boolean {
-  const { casuMessage, hospitalInfoChosenProximity } = getTypedInterfaceState();
-  return casuMessage.messageType === 'R' && hospitalInfoChosenProximity === undefined;
+export function isSendRadioMessageTemplate(
+  template: ActionTemplateBase | undefined
+): template is SendRadioMessageTemplate {
+  return template instanceof SendRadioMessageTemplate;
+}
+
+/**
+ * @returns true if no available choice of the template is selected
+ */
+export function isChoiceMissing(template: ChoiceTemplate): boolean {
+  const selectedChoiceUid = getTypedInterfaceState().selectedActionChoiceUid;
+  return !getAvailableChoices(template).some(choice => choice.uid === selectedChoiceUid);
+}
+
+function isBlank(text: string | undefined): boolean {
+  return !text?.trim();
+}
+
+/**
+ * The casu message is incomplete
+ * - for a hospital request (R), when no proximity is chosen
+ * - for the other types, when all the sections displayed for the type are empty
+ */
+export function isCasuMessageIncomplete(): boolean {
+  const { casuMessage, hospitalInfoChosenProximity, resources } = getTypedInterfaceState();
+  const messageType = casuMessage.messageType;
+
+  if (messageType === 'R') {
+    return hospitalInfoChosenProximity === undefined;
+  }
+
+  // the sections displayed in page actionMETHANE depend on the message type
+  const hasMETContent =
+    messageType.startsWith('MET') &&
+    [casuMessage.major, casuMessage.exact, casuMessage.incidentType].some(t => !isBlank(t));
+  const hasHANEContent =
+    messageType.endsWith('HANE') &&
+    [casuMessage.hazards, casuMessage.access, casuMessage.victims].some(t => !isBlank(t));
+  const hasResourceRequest =
+    messageType.endsWith('E') &&
+    Object.values(resources.requestedResources).some(nb => nb !== undefined && (nb || 0) > 0);
+
+  return !hasMETContent && !hasHANEContent && !hasResourceRequest;
+}
+
+export function isRadioMessageEmpty(channel: RadioType): boolean {
+  return isBlank(getTypedInterfaceState().radioMessageInput[channel]);
 }
 
 export function updateChoice(choiceUid: Uid): void {

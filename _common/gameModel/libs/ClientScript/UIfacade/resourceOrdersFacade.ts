@@ -8,7 +8,7 @@ import {
 } from '../game/common/resources/resourceOrdersType';
 import { HumanResourceType } from '../game/common/resources/resourceType';
 import { LOCATION_ENUM } from '../game/common/simulationState/locationState';
-import { runActionButton } from '../gameInterface/actionsButtonLogic';
+import { canSendAction, runActionButton } from '../gameInterface/actionsButtonLogic';
 import { getTypedInterfaceState } from '../gameInterface/interfaceState';
 import { resourceOrderLogger } from '../tools/logger';
 import { uniqueActionTemplates } from '../UIfacade/actionFacade';
@@ -62,6 +62,11 @@ function getCommMedia(): CommMedia {
  */
 export function isGivingRadioOrderAtLocation(location: LOCATION_ENUM): boolean {
   return getSourceLocation() === location && getCommMedia() === CommMedia.Radio;
+}
+
+// used in page resourcesManagement, to highlight the location resources are taken from
+export function isOrderSourceLocation(location: LOCATION_ENUM): boolean {
+  return getSourceLocation() === location;
 }
 
 /**
@@ -373,8 +378,8 @@ export function canSendOrder(): boolean {
 }
 
 export function sendOrder(): void {
-  if (canSendOrder()) {
-    const template = uniqueActionTemplates()?.MoveResourcesAssignTaskActionTemplate;
+  const template = uniqueActionTemplates()?.MoveResourcesAssignTaskActionTemplate;
+  if (canSendAction(template)) {
     runActionButton(template);
     resetOrders();
   }

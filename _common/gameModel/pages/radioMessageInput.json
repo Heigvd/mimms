@@ -48,7 +48,7 @@
             "className" : "button-S button-secondaryColor",
             "disableIf" : {
               "@class" : "Script",
-              "content" : "import { canPlanNonPrioritizedAction } from \"./gameInterface/main\";\n  !canPlanNonPrioritizedAction();",
+              "content" : "import { getSendRadioMessageTemplate } from \"./game/common/actions/actionLogic\";\nimport { RadioType } from \"./game/common/radio/communicationType\";\nimport { canSendAction } from \"./gameInterface/actionsButtonLogic\";\nimport { getSelectedChannel } from \"./UIfacade/radioFacade\";\n!canSendAction(getSendRadioMessageTemplate(getSelectedChannel() as RadioType));",
               "language" : "typescript"
             },
             "label" : {
